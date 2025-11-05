@@ -1,0 +1,218 @@
+Pasos para conectarse a Firebase
+1. Crear proyecto (Auth) 
+2. Crear la aplicación (Darle click a la tuerca)- web
+3. Crear proyecto REACT en VSC (firebase-app2)
+4. Instalar Firebase en REACT
+5. Configurar archivo de conexion 
+
+Cuando es js: Se puede exportar varias veces
+Cuando es jsx: Solo se puede exportar una ves
+
+primer codigo: 
+import { useState, useEffect } from 'react'
+import './App.css'
+import { db } from './lib/firebase'
+import { collection, onSnapshot, query, addDoc } from 'firebase/firestore'
+
+function App() {
+  //variable para gaurdar los post 
+  const [post, setPost] = useState([])
+  const [texto, setTexto] = useState("")
+
+  //
+  useEffect(() => {
+    //Crear consulta
+    const consulta = query(collection(db, "post"));
+
+    //Escuchamos los cambios en tiempo real
+    const unsubscribe = onSnapshot(consulta, (snapshot) => {
+      const docs = snapshot.docs.map((doc) => ({
+        id: doc.id,
+        ...doc.data(),
+      }));
+      setPost(docs)
+    })
+    return () => unsubscribe()
+  }, [])
+
+  //Agregar Post
+  const agregarPost = async()=>{
+    await addDoc(collection(db,"post"),{
+      mensaje:texto,
+      createAt: new Date(), //fecha actual
+    })
+
+    setTexto("")//Limpiar input
+  }
+
+
+  return (
+    <>
+      <div>Post</div>
+      <input className='border p-2 me-2'
+      type="text"
+      placeholder='Escribe tu mensaje'
+      value={texto}
+      onChange={(e)=>setTexto(e.target.value)} />
+      <button
+      className='bg-blue-500 text-white px-3 py-2 rounded'
+      onClick={agregarPost}>
+        Guardar
+      </button>
+      <ul>
+        {
+          post.map((doc) => (
+            <li key={doc.id}>
+              {doc.mensaje} - {doc.autor}
+            </li>
+          ))
+        }
+      </ul>
+    </>
+  )
+}
+
+export default App
+
+
+Primer productos: 
+import { useState} from "react"
+import { Storage } from "../lib/firebase"
+import { ref, getDownloadURL, uploadBytes } from "firebase/storage";
+
+export function Productos(){
+
+    const [imagen, setImagen] = useState(null); //para guardar el archivo
+    const [url, setUrl] = useState(""); //para mostrar la URL
+    const [subiendo, setSubiendo] = useState(false); //para mostrar el estado
+
+    //Funcion subirImagen
+    const subirImagen = async()=>{
+        if (!imagen) return alert ("Primera seleccioan una imagen")
+            setSubiendo(true);
+
+        //Creamos una referencia en Storage
+        const imagenRef = ref(Storage, `Imagenes/${imagen.name}`)
+
+        //Subimos la imagen
+        await uploadBytes(imagenRef, imagen)
+
+        //Obtenemos la URL pública
+        const urlDescarga = await getDownloadURL(imagenRef)
+        setUrl(urlDescarga);
+        setSubiendo(false);
+    }
+
+    return(
+        <div>
+            <h1>Productos</h1>
+            <input 
+                type="file"
+                accept="image/*" //Solamente imagenes
+                onChange={(e) => setImagen(e.target.files[0])} //Del evento solo pone el archivo 0, cambio
+            />
+            <button
+                onClick={subirImagen}
+                disabled={subiendo} //Cambia a true para que se cambie la imagen
+            >
+                {subiendo ? "Subiendo...":"Subir imagen"}
+
+            </button>
+            {url &&(
+                <div>
+                    <p>Vista previa</p>
+                    <img 
+                        src={url}
+                        alt="Imagen subida" 
+                    />
+                </div>
+            )}
+        </div>
+    )
+}
+
+Usuarios 1:
+import { useState, useEffect } from "react";
+import { db } from "../lib/firebase";
+import { onSnapshot, query, collection, addDoc } from "firebase/firestore";
+
+export function Usuarios() {
+
+    //Variable para guardar los usuarios
+    const [usuarios, setUsuarios] = useState([])
+    //Variable para manejar los valores del formulario
+    const [formUsuario, setFormUsuario] = useState(
+        {
+            nombre: "",
+            correo: ""
+        }
+    )
+
+    useEffect(() => {
+        // Creamos una consulta
+        const consulta = query(collection(db, "usuario"));
+        // Escuchamos los cambios en tiempo real
+        const unsubscribe = onSnapshot(consulta, (snapshot) => {
+            const docs = snapshot.docs.map((doc) => ({
+                id: doc.id,
+                ...doc.data(),
+            }));
+            //Actualizar post
+            setUsuarios(docs)
+        })
+
+        //Limpar unsubscribe
+        return () => unsubscribe()
+    }, [])
+
+    //Guardar Usuario
+    const guardarUsuario = async () => {
+        if (!formUsuario.nombre) return alert("no hay usuario")
+        await addDoc(collection(db, "usuario"),
+            {
+                nombre: formUsuario.nombre,
+                correo: formUsuario.correo
+            }
+        )
+    }
+
+
+    return (
+        <div>
+            <h1>Usuarios</h1>
+           
+                <input type="text"
+                    placeholder="Ingresa Nombre"
+                    value={formUsuario.nombre}
+                    onChange={(e) => setFormUsuario({ ...formUsuario, nombre: e.target.value })}
+                />
+
+                <input type="text"
+                    placeholder="Ingresa Nombre"
+                    value={formUsuario.correo}
+                    onChange={(e) => setFormUsuario({ ...formUsuario, correo: e.target.value })}
+                />
+
+                <button type="button"
+                    onClick={guardarUsuario}
+                >
+                    Agregar
+                </button>
+
+           
+
+            <div>
+                <h3>Lista de Usuarios</h3>
+                <ul>
+                    {usuarios.map((u) =>(
+                        <li>
+                            <p>{u.nombre}</p>
+                            <p>{u.correo}</p>
+                        </li>
+                    ))
+                    }
+                </ul>
+            </div>
+        </div>
+    )
+}
