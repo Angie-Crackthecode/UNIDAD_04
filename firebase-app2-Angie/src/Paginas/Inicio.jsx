@@ -1,7 +1,11 @@
+import Registro from "../Componentes/Registro"
+
+
+
 export function Inicio(){
     return(
         <div>
-            <h1>Inicio</h1>
+            <Registro/>
         </div>
     )
 }

@@ -2,6 +2,7 @@
 import { initializeApp } from "firebase/app";
 import { getFirestore } from "firebase/firestore";
 import { getStorage } from "firebase/storage";
+import {getAuth, GoogleAuthProvider} from "firebase/auth";
 
 // Your web app's Firebase configuration
 const firebaseConfig = {
@@ -21,3 +22,9 @@ export const db = getFirestore(app); //Funcion para envolver la aplicacion
 
 //Inicializar Storage
 export const Storage = getStorage(app);
+
+//Inicializar Auth
+export const Auth = getAuth(app);
+
+//Inicializar Google Auth Provider : Autenticarte con correo y contraseña
+export const googleProvider = new GoogleAuthProvider();
