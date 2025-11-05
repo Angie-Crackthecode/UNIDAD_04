@@ -3,6 +3,7 @@ import { initializeApp } from "firebase/app";
 import { getFirestore } from "firebase/firestore";
 import { getStorage } from "firebase/storage";
 
+
 // Your web app's Firebase configuration
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
@@ -15,9 +16,7 @@ const firebaseConfig = {
 
 // Initialize Firebase
 const app = initializeApp(firebaseConfig);
-
-//Inicializar
-export const db = getFirestore(app); //Funcion para envolver la aplicacion
-
+//Inicializar servicio de FireStore
+export const db = getFirestore(app)
 //Inicializar Storage
-export const Storage = getStorage(app);
+export const storage = getStorage(app)
